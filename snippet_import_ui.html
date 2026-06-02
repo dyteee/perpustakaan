@@ -1,0 +1,507 @@
+<!--
+  ================================================================
+  PETUNJUK PEMASANGAN
+  ================================================================
+
+  LANGKAH 1 — Salin kedua file PHP ke folder proyek:
+    • import_users.php  → taruh di folder yang sama dengan index.html
+    • import_buku.php   → taruh di folder yang sama dengan index.html
+
+  LANGKAH 2 — Tambahkan CSS berikut ke dalam blok <style> di index.html
+  (bisa di bagian paling bawah, sebelum tag </style>)
+
+  LANGKAH 3 — Tambahkan HTML berikut ke dalam panel admin:
+    • Blok "IMPORT ANGGOTA" → taruh di dalam section #pageAnggota
+      (cari <div class="section-header"> ... Tambah Anggota,
+       letakkan tepat setelah tombol Tambah Anggota)
+    • Blok "IMPORT BUKU" → taruh di dalam section #pageBuku / upload buku
+      (cari area form tambah buku, letakkan di bawahnya)
+
+  LANGKAH 4 — Tambahkan JS di bagian bawah, sebelum </script> terakhir.
+
+  LANGKAH 5 — Download dan sediakan file template CSV untuk user:
+    • template_import_anggota.csv
+    • template_import_buku.csv
+    Taruh di folder yang sama agar link download bekerja.
+  ================================================================
+-->
+
+<!-- ============================================================
+     CSS — tambahkan ke dalam <style> di index.html
+     ============================================================ -->
+<style id="IMPORT_CSS_PASTE_TO_STYLE">
+/* ---- Import Card ---- */
+.import-card {
+  background: #fff;
+  border: 2px dashed rgba(10,31,68,.18);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-top: 20px;
+}
+.import-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.import-card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.import-card-title .badge-import {
+  font-size: 10px;
+  font-weight: 700;
+  background: linear-gradient(135deg,var(--gold),var(--gold-lt));
+  color: var(--navy);
+  padding: 2px 10px;
+  border-radius: 20px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.import-drop-zone {
+  border: 2px dashed rgba(10,31,68,.22);
+  border-radius: 10px;
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--cream);
+  transition: border-color .2s, background .2s;
+  cursor: pointer;
+  position: relative;
+}
+.import-drop-zone.drag-over {
+  border-color: var(--gold);
+  background: rgba(201,168,76,.07);
+}
+.import-drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.import-drop-icon { font-size: 32px; margin-bottom: 8px; }
+.import-drop-text { font-size: 13px; color: var(--gray); }
+.import-drop-text strong { color: var(--navy); }
+.import-drop-hint {
+  font-size: 11px;
+  color: var(--gray);
+  margin-top: 4px;
+  opacity: .8;
+}
+.import-file-chosen {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(10,31,68,.05);
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--navy);
+}
+.import-file-chosen.show { display: flex; }
+.import-file-chosen .file-name {
+  flex: 1;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.import-file-chosen .btn-clear-file {
+  background: none;
+  border: none;
+  color: var(--danger);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 4px;
+  line-height: 1;
+}
+.import-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.btn-import-submit {
+  padding: 10px 24px;
+  background: linear-gradient(135deg,var(--navy),var(--navy2));
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-import-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(10,31,68,.25); }
+.btn-import-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.btn-template {
+  padding: 9px 18px;
+  background: transparent;
+  border: 1.5px solid rgba(10,31,68,.2);
+  border-radius: 10px;
+  color: var(--navy);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: .2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-template:hover { border-color: var(--gold); background: rgba(201,168,76,.08); }
+.import-progress {
+  display: none;
+  margin-top: 14px;
+}
+.import-progress.show { display: block; }
+.import-progress-bar-wrap {
+  height: 6px;
+  background: rgba(10,31,68,.1);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.import-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg,var(--gold),var(--gold-lt));
+  border-radius: 99px;
+  animation: progressAnim 1.4s ease-in-out infinite;
+  width: 40%;
+}
+@keyframes progressAnim {
+  0%   { margin-left: -40%; }
+  100% { margin-left: 100%; }
+}
+.import-result {
+  display: none;
+  margin-top: 14px;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 13px;
+}
+.import-result.show { display: block; }
+.import-result.ok {
+  background: #d1fae5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+.import-result.err {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+.import-result-title { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+.import-stat-row { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+.import-stat { text-align: center; }
+.import-stat strong { display: block; font-size: 20px; font-weight: 800; }
+.import-stat span { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; opacity: .8; }
+.import-error-list {
+  margin-top: 8px;
+  max-height: 130px;
+  overflow-y: auto;
+  font-size: 12px;
+  opacity: .85;
+}
+.import-error-list li { margin-bottom: 3px; }
+.import-col-hint {
+  background: rgba(10,31,68,.04);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--gray);
+  margin-bottom: 16px;
+  border: 1px solid rgba(10,31,68,.07);
+}
+.import-col-hint strong { color: var(--navy); }
+.import-col-hint code {
+  background: rgba(10,31,68,.08);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-family: monospace;
+}
+</style>
+
+<!-- ============================================================
+     HTML BLOK 1: IMPORT ANGGOTA
+     Letakkan di dalam panel #pageAnggota (section daftar anggota),
+     setelah tombol "Tambah Anggota" atau form tambah anggota.
+     ============================================================ -->
+<div class="import-card" id="importAnggotaCard">
+  <div class="import-card-header">
+    <div class="import-card-title">
+      Import Anggota Massal
+      <span class="badge-import">Excel / CSV</span>
+    </div>
+    <a href="template_import_anggota.csv" download class="btn-template">
+      ⬇ Download Template
+    </a>
+  </div>
+
+  <div class="import-col-hint">
+    <strong>Format kolom (baris 1 = header, baris 2 dst = data):</strong><br>
+    <code>username</code> &nbsp;|&nbsp; <code>password</code> &nbsp;|&nbsp;
+    <code>role</code> (guru/siswa) &nbsp;|&nbsp;
+    <code>jurusan</code> &nbsp;|&nbsp; <code>kelas</code> (opsional untuk guru)<br>
+    <span style="margin-top:4px;display:block">
+      File: <strong>.csv</strong> (tanpa library) &nbsp;atau&nbsp;
+      <strong>.xlsx/.xls</strong> (perlu PhpSpreadsheet via Composer)
+    </span>
+  </div>
+
+  <div class="import-drop-zone" id="dropZoneAnggota"
+       ondragover="dzDragOver(event,'dropZoneAnggota')"
+       ondragleave="dzDragLeave('dropZoneAnggota')"
+       ondrop="dzDrop(event,'fileAnggota','dropZoneAnggota','fileAnggotaChosen','fileAnggotaName')">
+    <input type="file" id="fileAnggota" accept=".csv,.xlsx,.xls"
+           onchange="onFileChange('fileAnggota','fileAnggotaChosen','fileAnggotaName')">
+    <div class="import-drop-text"><strong>Klik atau seret file ke sini</strong></div>
+    <div class="import-drop-hint">.csv— maks 20 MB</div>
+  </div>
+
+  <div class="import-file-chosen" id="fileAnggotaChosen">
+    <span class="file-name" id="fileAnggotaName">—</span>
+    <button class="btn-clear-file" onclick="clearFile('fileAnggota','fileAnggotaChosen','fileAnggotaName')">✕</button>
+  </div>
+
+  <div class="import-actions">
+    <button class="btn-import-submit" id="btnImportAnggota" onclick="doImportAnggota()">
+       Mulai Import
+    </button>
+  </div>
+
+  <div class="import-progress" id="progressAnggota">
+    <div class="import-progress-bar-wrap">
+      <div class="import-progress-bar"></div>
+    </div>
+    <div style="font-size:12px;color:var(--gray);text-align:center">Sedang memproses data…</div>
+  </div>
+
+  <div class="import-result" id="resultAnggota"></div>
+</div>
+<!-- /IMPORT ANGGOTA -->
+
+
+<!-- ============================================================
+     HTML BLOK 2: IMPORT BUKU
+     Letakkan di dalam panel upload/tambah buku (section admin buku).
+     ============================================================ -->
+<div class="import-card" id="importBukuCard">
+  <div class="import-card-header">
+    <div class="import-card-title">
+       Import Buku Massal
+      <span class="badge-import">Excel / CSV</span>
+    </div>
+    <a href="template_import_buku.csv" download class="btn-template">
+      ⬇ Download Template
+    </a>
+  </div>
+
+  <div class="import-col-hint">
+    <strong>Format kolom:</strong><br>
+    <code>judul</code> &nbsp;|&nbsp; <code>penulis</code> &nbsp;|&nbsp;
+    <code>kategori</code> &nbsp;|&nbsp; <code>stok</code> (angka)<br>
+    <span style="margin-top:4px;display:block">
+      ⚠ File PDF tidak bisa diimpor massal — upload PDF per buku via menu Tambah Buku.
+    </span>
+  </div>
+
+  <div class="import-drop-zone" id="dropZoneBuku"
+       ondragover="dzDragOver(event,'dropZoneBuku')"
+       ondragleave="dzDragLeave('dropZoneBuku')"
+       ondrop="dzDrop(event,'fileBuku','dropZoneBuku','fileBukuChosen','fileBukuName')">
+    <input type="file" id="fileBuku" accept=".csv,.xlsx,.xls"
+           onchange="onFileChange('fileBuku','fileBukuChosen','fileBukuName')">
+    <div class="import-drop-text"><strong>Klik atau seret file ke sini</strong></div>
+    <div class="import-drop-hint">.csv — maks 20 MB</div>
+  </div>
+
+  <div class="import-file-chosen" id="fileBukuChosen">
+
+    <span class="file-name" id="fileBukuName">—</span>
+    <button class="btn-clear-file" onclick="clearFile('fileBuku','fileBukuChosen','fileBukuName')">✕</button>
+  </div>
+
+  <div class="import-actions">
+    <button class="btn-import-submit" id="btnImportBuku" onclick="doImportBuku()">
+      Mulai Import
+    </button>
+  </div>
+
+  <div class="import-progress" id="progressBuku">
+    <div class="import-progress-bar-wrap">
+      <div class="import-progress-bar"></div>
+    </div>
+    <div style="font-size:12px;color:var(--gray);text-align:center">Sedang memproses data…</div>
+  </div>
+
+  <div class="import-result" id="resultBuku"></div>
+</div>
+<!-- /IMPORT BUKU -->
+
+
+<!-- ============================================================
+     JS — tambahkan ke bagian bawah <script> di index.html
+     ============================================================ -->
+<script id="IMPORT_JS_PASTE_TO_SCRIPT">
+/* ---- Drag & Drop helpers ---- */
+function dzDragOver(e, zoneId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.add('drag-over');
+}
+function dzDragLeave(zoneId) {
+  document.getElementById(zoneId).classList.remove('drag-over');
+}
+function dzDrop(e, inputId, zoneId, chosenId, nameId) {
+  e.preventDefault();
+  document.getElementById(zoneId).classList.remove('drag-over');
+  var files = e.dataTransfer.files;
+  if (!files.length) return;
+  var input = document.getElementById(inputId);
+  // Transfer file ke input element (untuk kompatibilitas)
+  var dt = new DataTransfer();
+  dt.items.add(files[0]);
+  input.files = dt.files;
+  onFileChange(inputId, chosenId, nameId);
+}
+function onFileChange(inputId, chosenId, nameId) {
+  var input = document.getElementById(inputId);
+  var chosen = document.getElementById(chosenId);
+  var nameEl = document.getElementById(nameId);
+  if (input.files && input.files[0]) {
+    nameEl.textContent = input.files[0].name;
+    chosen.classList.add('show');
+  }
+}
+function clearFile(inputId, chosenId, nameId) {
+  document.getElementById(inputId).value = '';
+  document.getElementById(chosenId).classList.remove('show');
+  document.getElementById(nameId).textContent = '—';
+}
+
+/* ---- Tampilkan hasil import ---- */
+function tampilHasilImport(resultId, data) {
+  var el = document.getElementById(resultId);
+  if (!el) return;
+  el.classList.add('show');
+
+  if (data.status === 'error') {
+    el.className = 'import-result show err';
+    el.innerHTML =
+      '<div class="import-result-title">' + (data.message || 'Terjadi kesalahan') + '</div>';
+    return;
+  }
+
+  var errHtml = '';
+  if (data.errors && data.errors.length) {
+    errHtml = '<ul class="import-error-list">';
+    data.errors.forEach(function(e) { errHtml += '<li>⚠ ' + e + '</li>'; });
+    errHtml += '</ul>';
+    if (data.errors.length < (data.gagal + data.duplikat)) {
+      errHtml += '<div style="font-size:11px;margin-top:4px;opacity:.7">(Hanya menampilkan 20 pesan pertama)</div>';
+    }
+  }
+
+  el.className = 'import-result show ' + (data.gagal > 0 ? 'err' : 'ok');
+  el.innerHTML =
+    '<div class="import-result-title">' + data.message + '</div>' +
+    '<div class="import-stat-row">' +
+      '<div class="import-stat"><strong style="color:#065f46">' + (data.berhasil||0) + '</strong><span>Berhasil</span></div>' +
+      (data.duplikat !== undefined
+        ? '<div class="import-stat"><strong style="color:#92400e">' + data.duplikat + '</strong><span>Duplikat</span></div>'
+        : '') +
+      '<div class="import-stat"><strong style="color:#991b1b">' + (data.gagal||0) + '</strong><span>Gagal</span></div>' +
+      '<div class="import-stat"><strong style="color:#1a1a2e">' + (data.total||0) + '</strong><span>Total Baris</span></div>' +
+    '</div>' +
+    errHtml;
+}
+
+/* ---- Import Anggota ---- */
+function doImportAnggota() {
+  var input = document.getElementById('fileAnggota');
+  if (!input || !input.files.length) {
+    alert('Pilih file Excel/CSV terlebih dahulu!');
+    return;
+  }
+  var btn = document.getElementById('btnImportAnggota');
+  var prog = document.getElementById('progressAnggota');
+  var result = document.getElementById('resultAnggota');
+  btn.disabled = true;
+  result.className = 'import-result';
+  result.innerHTML = '';
+  prog.classList.add('show');
+
+  var fd = new FormData();
+  fd.append('excelFile', input.files[0]);
+
+  fetch('import_users.php', { method: 'POST', body: fd })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      prog.classList.remove('show');
+      btn.disabled = false;
+      tampilHasilImport('resultAnggota', data);
+      // Refresh daftar anggota jika fungsi ada
+      if (typeof loadAnggota === 'function') loadAnggota();
+    })
+    .catch(function(err) {
+      prog.classList.remove('show');
+      btn.disabled = false;
+      tampilHasilImport('resultAnggota', { status: 'error', message: 'Gagal terhubung ke server. ' + err });
+    });
+}
+
+/* ---- Import Buku ---- */
+function doImportBuku() {
+  var input = document.getElementById('fileBuku');
+  if (!input || !input.files.length) {
+    alert('Pilih file Excel/CSV terlebih dahulu!');
+    return;
+  }
+  var btn = document.getElementById('btnImportBuku');
+  var prog = document.getElementById('progressBuku');
+  var result = document.getElementById('resultBuku');
+  btn.disabled = true;
+  result.className = 'import-result';
+  result.innerHTML = '';
+  prog.classList.add('show');
+
+  var fd = new FormData();
+  fd.append('excelFile', input.files[0]);
+
+  fetch('import_buku.php', { method: 'POST', body: fd })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      prog.classList.remove('show');
+      btn.disabled = false;
+      tampilHasilImport('resultBuku', data);
+      // Refresh daftar buku jika fungsi ada
+      if (typeof loadBuku === 'function') loadBuku();
+      else if (typeof render === 'function') {
+        fetch('get_buku.php').then(function(r){return r.json();}).then(function(d){
+          if (Array.isArray(d)) { buku = d; render(); }
+        }).catch(function(){});
+      }
+    })
+    .catch(function(err) {
+      prog.classList.remove('show');
+      btn.disabled = false;
+      tampilHasilImport('resultBuku', { status: 'error', message: 'Gagal terhubung ke server. ' + err });
+    });
+}
+</script>
