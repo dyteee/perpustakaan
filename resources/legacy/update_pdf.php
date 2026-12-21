@@ -4,24 +4,24 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-    return;
+    exit;
 }
 
 $buku_id = intval($_POST['buku_id'] ?? 0);
 if (!$buku_id) {
     echo json_encode(['status' => 'error', 'message' => 'ID buku tidak valid']);
-    return;
+    exit;
 }
 
 if (empty($_FILES['pdfFile']['name'])) {
     echo json_encode(['status' => 'error', 'message' => 'File PDF tidak ditemukan']);
-    return;
+    exit;
 }
 
 $ext = strtolower(pathinfo($_FILES['pdfFile']['name'], PATHINFO_EXTENSION));
 if ($ext !== 'pdf') {
     echo json_encode(['status' => 'error', 'message' => 'File harus berformat PDF']);
-    return;
+    exit;
 }
 
 // Gunakan koneksi.php dengan mysqli (sama seperti file lain)
@@ -37,12 +37,12 @@ mysqli_stmt_close($stmt);
 
 if (!$row) {
     echo json_encode(['status' => 'error', 'message' => 'Buku tidak ditemukan']);
-    return;
+    exit;
 }
 
 $namaFileLama = $row['file_pdf'];
-// Path absolut ke public/uploads/ agar file bisa diakses dari web
-$uploadDir = rtrim(str_replace('resources/legacy', 'public/uploads', str_replace('\\', '/', __DIR__)), '/') . '/';
+$uploadDir    = 'uploads/';
+
 if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
 
 $namaFileBaru = uniqid('pdf_') . '.pdf';
@@ -50,7 +50,7 @@ $targetPath   = $uploadDir . $namaFileBaru;
 
 if (!move_uploaded_file($_FILES['pdfFile']['tmp_name'], $targetPath)) {
     echo json_encode(['status' => 'error', 'message' => 'Gagal menyimpan file PDF']);
-    return;
+    exit;
 }
 
 // Hapus file lama jika ada

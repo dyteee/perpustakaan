@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -13,7 +13,7 @@ include 'koneksi.php';
 $buku_id = intval($_GET['buku_id'] ?? 0);
 if ($buku_id <= 0) {
     echo json_encode(["status" => "error", "message" => "ID buku tidak valid"]);
-    return;
+    exit;
 }
 
 // Pastikan tabel ulasan ada

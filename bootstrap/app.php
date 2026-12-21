@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(except: [
             '*.php',
+            'public/*.php',
+            'api/denda',
+            'public/api/denda',
+            'api/*',
+            'public/api/*',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

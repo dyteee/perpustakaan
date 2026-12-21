@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';

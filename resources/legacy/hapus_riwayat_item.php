@@ -5,12 +5,12 @@ include 'koneksi.php';
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 if (!isset($_POST['id'])) {
     echo json_encode(["status" => "error", "message" => "ID tidak valid"]);
-    return;
+    exit;
 }
 
 $id = intval($_POST['id']);

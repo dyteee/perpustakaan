@@ -4,7 +4,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -15,7 +15,7 @@ $rows = [];
 
 if ($role === 'admin') {
     // Ambil riwayat semua user untuk dashboard admin
-    $sql = "SELECT l.*, u.username as user, COALESCE(b.judul, l.judul_buku) as buku, l.waktu_baca as waktu 
+    $sql = "SELECT l.*, u.username as user, b.judul as buku, l.waktu_baca as waktu 
             FROM log_baca l
             LEFT JOIN users u ON l.user_id = u.id
             LEFT JOIN buku b ON l.buku_id = b.id
@@ -29,7 +29,7 @@ if ($role === 'admin') {
     }
 } else {
     // Ambil riwayat milik user sendiri
-    $sql = "SELECT l.*, COALESCE(b.judul, l.judul_buku) as buku, l.waktu_baca as waktu 
+    $sql = "SELECT l.*, b.judul as buku, l.waktu_baca as waktu 
             FROM log_baca l
             LEFT JOIN buku b ON l.buku_id = b.id
             WHERE l.user_id = ?

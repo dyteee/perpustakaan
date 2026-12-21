@@ -1,5 +1,16 @@
 <?php
-require 'vendor/autoload.php';
+foreach ([
+    __DIR__ . '/vendor/autoload.php',
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../../vendor/autoload.php',
+    dirname(__DIR__, 2) . '/vendor/autoload.php',
+    'c:/xampp/htdocs/perpustakaan/vendor/autoload.php'
+] as $path) {
+    if (file_exists($path)) {
+        require_once $path;
+        break;
+    }
+}
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 

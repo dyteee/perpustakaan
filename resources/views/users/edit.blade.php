@@ -1,81 +1,102 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
-@section('title', 'Edit Anggota')
+@section('title', 'Edit Pengguna: ' . $user->username)
 
 @section('content')
-<div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-[32px] p-8 soft-shadow relative overflow-hidden">
-        <!-- Decor -->
-        <div class="absolute -top-10 -right-10 w-40 h-40 bg-soft-yellow/80 rounded-full blur-2xl"></div>
+<div class="max-w-xl mx-auto space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Edit Pengguna</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Perbarui profil dan wewenang akun pengguna</p>
+        </div>
+        <a href="{{ route('users.index') }}" 
+           class="text-xs font-semibold text-slate-500 hover:text-slate-900 transition">
+            ← Kembali
+        </a>
+    </div>
 
-        <div class="relative z-10">
-            <div class="mb-8">
-                <h2 class="text-3xl font-bold font-kids text-primary mb-2">Edit Anggota: {{ $user->username }}</h2>
-                <p class="text-gray-500 font-medium">Perbarui informasi role, jurusan, atau kelas anggota.</p>
+    @if ($errors->any())
+        <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs sm:text-sm">
+            <p class="font-bold mb-1">Periksa kembali isian formulir:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <form method="POST" action="{{ route('users.update', $user) }}" class="space-y-4">
+            @csrf
+            @method('PUT')
+
+            <!-- Username (read only) -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                    Username
+                </label>
+                <input type="text" value="{{ $user->username }}" disabled
+                       class="w-full px-4 py-2.5 rounded-2xl bg-slate-100 border border-slate-200 text-slate-500 text-sm cursor-not-allowed">
+                <p class="text-[11px] text-slate-400 mt-1">Username bersifat permanen dan tidak dapat diubah.</p>
             </div>
 
-            @if ($errors->any())
-                <div class="mb-6 bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded-2xl">
-                    <ul class="list-disc list-inside font-medium">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <form method="POST" action="{{ route('users.update', $user) }}" class="space-y-6">
-                @csrf
-                @method('PUT')
-
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label class="block text-primary font-bold mb-2">Username</label>
-                    <input type="text" value="{{ $user->username }}" disabled
-                           class="w-full border-none rounded-xl px-4 py-3 bg-gray-200 text-gray-500 cursor-not-allowed shadow-inner outline-none">
-                    <p class="text-gray-400 text-sm mt-2 flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm">info</span>
-                        Username tidak dapat diubah.
-                    </p>
-                </div>
-
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label class="block text-primary font-bold mb-2" for="role">Role</label>
+            <!-- Role Selector -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" for="role">
+                    Peran (Role) <span class="text-rose-500">*</span>
+                </label>
+                <div class="relative">
                     <select name="role" id="role"
-                            class="w-full border-none rounded-xl px-4 py-3 focus:ring-4 focus:ring-soft-yellow bg-white shadow-sm outline-none cursor-pointer"
+                            class="w-full px-4 py-2.5 rounded-2xl bg-slate-50/70 border border-slate-200 text-slate-800 text-sm appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-600 transition"
                             required>
-                        <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Admin</option>
-                        <option value="guru" {{ old('role', $user->role) === 'guru' ? 'selected' : '' }}>Guru</option>
+                        <option value="admin" {{ old('role', $user->role) === 'admin' ? 'selected' : '' }}>Administrator</option>
+                        <option value="guru" {{ old('role', $user->role) === 'guru' ? 'selected' : '' }}>Guru / Staff</option>
                         <option value="siswa" {{ old('role', $user->role) === 'siswa' ? 'selected' : '' }}>Siswa</option>
                     </select>
+                    <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
                 </div>
+            </div>
 
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label class="block text-primary font-bold mb-2" for="jurusan">Jurusan</label>
+            <!-- Jurusan & Kelas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" for="jurusan">
+                        Jurusan
+                    </label>
                     <input type="text" name="jurusan" id="jurusan"
                            value="{{ old('jurusan', $user->jurusan) }}"
-                           class="w-full border-none rounded-xl px-4 py-3 focus:ring-4 focus:ring-soft-yellow bg-white shadow-sm outline-none"
-                           placeholder="Contoh: TKJ, RPL, AKL">
+                           placeholder="Contoh: TKJ, RPL, AKL"
+                           class="w-full px-4 py-2.5 rounded-2xl bg-slate-50/70 border border-slate-200 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-600 transition">
                 </div>
 
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label class="block text-primary font-bold mb-2" for="kelas">Kelas</label>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" for="kelas">
+                        Kelas
+                    </label>
                     <input type="text" name="kelas" id="kelas"
                            value="{{ old('kelas', $user->kelas) }}"
-                           class="w-full border-none rounded-xl px-4 py-3 focus:ring-4 focus:ring-soft-yellow bg-white shadow-sm outline-none"
-                           placeholder="Contoh: X, XI, XII">
+                           placeholder="Contoh: X, XI, XII"
+                           class="w-full px-4 py-2.5 rounded-2xl bg-slate-50/70 border border-slate-200 text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-600 transition">
                 </div>
+            </div>
 
-                <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-gray-100">
-                    <a href="{{ route('users.index') }}" class="px-6 py-3 rounded-full font-bold text-gray-500 hover:bg-gray-100 transition-colors">
-                        Batal
-                    </a>
-                    <button type="submit" class="bg-secondary text-white px-8 py-3 rounded-full font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all flex items-center gap-2">
-                        <span class="material-symbols-outlined">save</span>
-                        Simpan Perubahan
-                    </button>
-                </div>
-            </form>
-        </div>
+            <!-- Form Actions -->
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ route('users.index') }}" 
+                   class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Batal
+                </a>
+                <button type="submit" 
+                        class="px-6 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection

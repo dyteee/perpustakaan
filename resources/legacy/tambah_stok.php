@@ -6,14 +6,14 @@ header('Content-Type: application/json');
 // Hanya admin
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(["status" => "error", "message" => "Akses ditolak. Hanya admin."]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["status" => "error", "message" => "Metode tidak valid"]);
-    return;
+    exit;
 }
 
 $buku_id   = intval($_POST['buku_id']   ?? 0);
@@ -22,12 +22,12 @@ $mode      = trim($_POST['mode']        ?? 'tambah'); // tambah | set
 
 if ($buku_id <= 0) {
     echo json_encode(["status" => "error", "message" => "ID buku tidak valid"]);
-    return;
+    exit;
 }
 
 if ($jumlah < 0) {
     echo json_encode(["status" => "error", "message" => "Jumlah tidak boleh negatif"]);
-    return;
+    exit;
 }
 
 // Ambil data buku
@@ -39,7 +39,7 @@ $buku = mysqli_fetch_assoc($res);
 
 if (!$buku) {
     echo json_encode(["status" => "error", "message" => "Buku tidak ditemukan"]);
-    return;
+    exit;
 }
 
 $stok_lama = intval($buku['stok']);
@@ -54,7 +54,7 @@ if ($mode === 'set') {
     // Tambah stok
     if ($jumlah === 0) {
         echo json_encode(["status" => "error", "message" => "Jumlah tambahan harus lebih dari 0"]);
-        return;
+        exit;
     }
     $stok_baru  = $stok_lama + $jumlah;
     $perubahan  = $jumlah;

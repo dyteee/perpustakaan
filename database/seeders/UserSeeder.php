@@ -13,19 +13,9 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::create([
-            'name' => 'Admin Lumina',
-            'username' => 'admin',
-            'email' => 'admin@lumina.com',
-            'password' => bcrypt('admin123'),
-            'role' => 'admin',
-        ]);
-
-        User::create([
             'name' => 'Bima',
-            'username' => 'bima',
             'email' => 'bima@gamelab.id',
             'password' => bcrypt('bima123'),
-            'role' => 'user',
         ]);
     }
 }

@@ -84,4 +84,4 @@ if (ob_get_level()) ob_end_clean();
 
 // Kirim file langsung
 readfile($fullPath);
-return;
+exit;

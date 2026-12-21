@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 // Hanya admin yang boleh hapus buku
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(["status" => "error", "message" => "Akses ditolak. Hanya admin."]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -13,7 +13,7 @@ include 'koneksi.php';
 $id = intval($_POST['id'] ?? 0);
 if ($id <= 0) {
     echo json_encode(["status" => "error", "message" => "ID tidak valid"]);
-    return;
+    exit;
 }
 
 $stmt = mysqli_prepare($conn, "SELECT file_pdf, cover FROM buku WHERE id=?");
@@ -24,7 +24,7 @@ $buku   = mysqli_fetch_assoc($result);
 
 if (!$buku) {
     echo json_encode(["status" => "error", "message" => "Buku tidak ditemukan"]);
-    return;
+    exit;
 }
 
 $del = mysqli_prepare($conn, "DELETE FROM buku WHERE id=?");

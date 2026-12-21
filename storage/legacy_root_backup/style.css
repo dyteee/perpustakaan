@@ -1,0 +1,184 @@
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #0b2f6b, #145da0);
+}
+
+#loginPage {
+  display: none;
+}
+
+#loginPage.aktif {
+  display: flex !important;
+  height: 100vh;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #0b2f6b, #145da0);
+}
+
+/* BOX */
+.login-box {
+  width: 100%;
+  max-width: 350px;
+  background: white;
+  border-radius: 15px;
+  padding: 20px;
+}
+
+/* LOGO POJOK */
+.logo-top-left {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 100px;
+  z-index: 10;
+}
+
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #0b2f6b, #145da0);
+}
+
+h1, h2, h3, .dashboard-header h4 {
+  font-family: 'Noto Serif', serif;
+}
+
+.page { display: none; }
+
+.navbar {
+  background: #0b2f6b;
+  padding: 12px 0;
+}
+
+.dashboard-header {
+  background: linear-gradient(135deg, #0b2f6b, #145da0);
+  color: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  color: #0b2f6b;
+  font-weight: 600;
+  margin: 15px 0;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  text-align: center;
+  height: 100%;
+}
+
+.stat-card h5 {
+  font-size: 13px;
+  color: #888;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card strong {
+  font-size: 28px;
+  color: #0b2f6b;
+}
+
+.book-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid #e9ecef;
+}
+
+.book-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.card {
+  border-radius: 12px;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+button {
+  border-radius: 8px !important;
+}
+
+.badge.bg-info {
+  font-size: 12px;
+}
+
+@media (max-width: 768px) {
+  .login-box { width: 95%; }
+  .dashboard-header { padding: 16px; }
+}
+
+.logo-top-left {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 100px;
+  padding: 6px;
+  border-radius: 10px;
+  opacity: 0;
+  transform: translateY(-15px);
+  animation: logoIn 0.8s ease-out 0.3s forwards;
+  z-index: 10;
+}
+
+@keyframes logoIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.table th { font-size: 13px; }
+.table td { vertical-align: middle; font-size: 14px; }
+
+#riwayat li {
+  padding: 4px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+#statistik li {
+  padding: 3px 0;
+}
+
+.progress {
+  height: 24px;
+  border-radius: 8px;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+.login-box {
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* style.css — override & print helpers untuk Perpustakaan Digital SMKN 1 Ketapang */
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+  #navbar { display: none !important; }
+}

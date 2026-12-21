@@ -38,24 +38,14 @@ class VisitController extends Controller
     /**
      * Catat kunjungan (check-in).
      */
-    public function store(Request $request)
+    public function store(): RedirectResponse
     {
-        if (!Auth::check()) {
-            if ($request->expectsJson() || $request->isXmlHttpRequest()) {
-                return response()->json(["status" => "skip", "reason" => "not logged in"]);
-            }
-            return redirect()->route('login');
-        }
-
         // Cek apakah sudah check-in hari ini
         $alreadyVisited = Visit::where('user_id', Auth::id())
             ->whereDate('visit_date', today())
             ->exists();
 
         if ($alreadyVisited) {
-            if ($request->expectsJson() || $request->isXmlHttpRequest()) {
-                return response()->json(["status" => "skip", "reason" => "already recorded today"]);
-            }
             return back()->with('error', 'Anda sudah melakukan check-in hari ini.');
         }
 
@@ -64,9 +54,6 @@ class VisitController extends Controller
             'visit_date' => today(),
         ]);
 
-        if ($request->expectsJson() || $request->isXmlHttpRequest()) {
-            return response()->json(["status" => "success"]);
-        }
         return back()->with('success', 'Check-in berhasil! Selamat datang di perpustakaan.');
     }
 }

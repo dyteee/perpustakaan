@@ -3,14 +3,14 @@ session_start();
 header('Content-Type: application/json');
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized']);
-    return;
+    exit;
 }
 include 'koneksi.php';
 $id = intval($_POST['id'] ?? 0);
 
 if ($id === 1 || $id === intval($_SESSION['user_id'])) {
     echo json_encode(['status' => 'error', 'message' => 'Tidak dapat menghapus akun admin utama atau akun Anda sendiri.']);
-    return;
+    exit;
 }
 
 $stmt = mysqli_prepare($conn, "DELETE FROM users WHERE id = ?");

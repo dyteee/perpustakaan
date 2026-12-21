@@ -10,7 +10,17 @@ class Loan extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'book_id', 'loan_date', 'due_date', 'return_date', 'status', 'fine'];
+    protected $fillable = [
+        'user_id',
+        'book_id',
+        'book_copy_code',
+        'copy_number',
+        'loan_date',
+        'due_date',
+        'return_date',
+        'status',
+        'fine',
+    ];
 
     protected function casts(): array
     {
@@ -75,6 +85,50 @@ class Loan extends Model
         }
         
         return $daysLate * $finePerDay; // Rp 500/hari by default
+    }
+
+    /**
+     * Accessor untuk fine_amount agar seragam di view.
+     */
+    public function getFineAmountAttribute(): int
+    {
+        return $this->fine ?? 0;
+    }
+
+    /**
+     * Hitung berapa hari keterlambatan saat ini.
+     */
+    public function getDaysLateAttribute(): int
+    {
+        if (!$this->due_date) {
+            return 0;
+        }
+
+        $compareDate = ($this->status === 'returned' && $this->return_date) ? $this->return_date : Carbon::now();
+        if ($compareDate->lte($this->due_date)) {
+            return 0;
+        }
+
+        return $compareDate->diffInDays($this->due_date);
+    }
+
+    /**
+     * Temukan pinjaman aktif untuk sebuah buku berdasarkan ID buku dan/atau kode eksemplar unik.
+     */
+    public static function findActiveLoanByBook(int $bookId, ?string $copyBarcode = null): ?self
+    {
+        $query = self::with(['user', 'book'])
+            ->where('book_id', $bookId)
+            ->where('status', 'borrowed');
+
+        if ($copyBarcode) {
+            $copyMatch = (clone $query)->where('book_copy_code', $copyBarcode)->latest('loan_date')->first();
+            if ($copyMatch) {
+                return $copyMatch;
+            }
+        }
+
+        return $query->latest('loan_date')->first();
     }
 }
 

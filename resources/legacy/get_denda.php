@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -19,18 +19,16 @@ if (mysqli_num_rows($cekDenda) === 0) {
 $role    = $_SESSION['role'];
 $user_id = intval($_SESSION['user_id']);
 
-$settingsFile = __DIR__ . '/settings.json';
-$dendaPerHari = 500;
-if (file_exists($settingsFile)) {
-    $set = json_decode(file_get_contents($settingsFile), true);
-    if (isset($set['denda_per_hari'])) $dendaPerHari = intval($set['denda_per_hari']);
-}
+// Ambil tarif denda yang diatur admin dari database
+$resTarif = mysqli_query($conn, "SELECT nilai FROM pengaturan WHERE kunci = 'tarif_denda' LIMIT 1");
+$rowTarif = $resTarif ? mysqli_fetch_assoc($resTarif) : null;
+$tarifDenda = ($rowTarif && is_numeric($rowTarif['nilai'])) ? intval($rowTarif['nilai']) : 1000;
 
-// Update status terlambat dan hitung denda otomatis
+// Update status terlambat dan hitung denda otomatis sesuai tarif admin
 $today = date('Y-m-d');
 mysqli_query($conn, "UPDATE peminjaman SET status = 'terlambat',
-    denda = GREATEST(0, DATEDIFF('$today', tgl_kembali)) * $dendaPerHari
-    WHERE (status = 'dipinjam' OR status = 'terlambat') AND tgl_kembali < '$today'");
+    denda = GREATEST(0, DATEDIFF('$today', tgl_kembali)) * $tarifDenda
+    WHERE (status = 'dipinjam' OR status = 'terlambat') AND tgl_kembali < '$today' AND denda_lunas = 0");
 
 if ($role === 'admin') {
     // Admin lihat semua
@@ -64,5 +62,5 @@ echo json_encode([
     "data" => $data,
     "total_denda" => $total_denda,
     "total_belum_lunas" => $total_belum_lunas,
-    "denda_per_hari" => $dendaPerHari
+    "tarif_denda" => $tarifDenda
 ]);

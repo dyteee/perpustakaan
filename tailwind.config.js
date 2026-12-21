@@ -11,8 +11,25 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                brand: {
+                    50: '#eff6ff',
+                    100: '#dbeafe',
+                    200: '#bfdbfe',
+                    500: '#3b82f6',
+                    600: '#2563eb',
+                    700: '#1d4ed8',
+                    800: '#1e40af',
+                    900: '#1e3a8a',
+                    950: '#172554',
+                },
+                surface: {
+                    navy: '#1e1b4b',
+                    darkblue: '#161e38',
+                },
+            },
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['"Inter"', '"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
             },
         },
     },

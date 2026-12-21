@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(["status" => "error", "message" => "Akses ditolak"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';

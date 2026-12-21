@@ -1,0 +1,33 @@
+# ==============================================================================
+# SECURITY HARDENING: UPLOADS DIRECTORY
+# Cegah Remote Code Execution (RCE) dan eksekusi skrip berbahaya
+# ==============================================================================
+
+# 1. Nonaktifkan engine PHP
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# 2. Hapus handler skrip
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .sh .exe
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .cgi .pl .py .sh .exe
+
+# 3. Blokir semua akses langsung ke file berekstensi berbahaya
+<FilesMatch "\.(?i:php|phtml|php3|php4|php5|php7|php8|phps|cgi|pl|py|sh|exe|bat|cmd|jsp|asp|aspx|env|sql|htaccess)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 4. Matikan Directory Indexing & Script Execution
+Options -Indexes -ExecCGI

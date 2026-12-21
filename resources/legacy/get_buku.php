@@ -2,6 +2,10 @@
 session_start();
 header("Content-Type: application/json");
 
+if (!isset($_SESSION['role'])) {
+    echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+    exit;
+}
 
 include 'koneksi.php';
 
@@ -23,15 +27,14 @@ if (!empty($_GET['stok']) && $_GET['stok'] === 'tersedia') {
 
 // Search keyword
 if (!empty($_GET['q'])) {
-    $where[] = "(judul LIKE ? OR penulis LIKE ? OR call_number LIKE ?)";
+    $where[] = "(judul LIKE ? OR penulis LIKE ?)";
     $kw = '%'.$_GET['q'].'%';
     $params[] = $kw;
     $params[] = $kw;
-    $params[] = $kw;
-    $types .= "sss";
+    $types .= "ss";
 }
 
-$sql = "SELECT id, call_number, judul, penulis, penerbit, kategori, file_pdf, cover, isbn, stok, jumlah_baca, created_at FROM buku";
+$sql = "SELECT id, judul, penulis, kategori, file_pdf, cover, jumlah_baca, stok, created_at FROM buku";
 if (!empty($where)) {
     $sql .= " WHERE " . implode(" AND ", $where);
 }
@@ -48,7 +51,7 @@ if (!empty($params)) {
 
 if (!$result) {
     echo json_encode(["status" => "error", "message" => mysqli_error($conn)]);
-    return;
+    exit;
 }
 
 $buku = [];

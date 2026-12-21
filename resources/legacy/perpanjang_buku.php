@@ -5,20 +5,20 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["status" => "error", "message" => "Metode tidak valid"]);
-    return;
+    exit;
 }
 
 $pinjam_id = intval($_POST['pinjam_id'] ?? 0);
 if ($pinjam_id <= 0) {
     echo json_encode(["status" => "error", "message" => "ID peminjaman tidak valid"]);
-    return;
+    exit;
 }
 
 $user_id = intval($_SESSION['user_id']);
@@ -39,7 +39,7 @@ mysqli_stmt_close($cek);
 
 if (!$data) {
     echo json_encode(["status" => "error", "message" => "Peminjaman tidak valid atau sudah terlambat/dikembalikan."]);
-    return;
+    exit;
 }
 
 // Cek apakah stok di perpustakaan masih ada (opsional, tapi baik untuk memastikan jika ada yang antre)

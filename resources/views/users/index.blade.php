@@ -1,128 +1,180 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
-@section('title', 'Manajemen Anggota')
+@section('title', 'Manajemen Pengguna')
 
 @section('content')
-<div class="bg-white rounded-[32px] p-8 soft-shadow relative overflow-hidden">
-    <!-- Decor -->
-    <div class="absolute -top-10 -right-10 w-40 h-40 bg-sky-blue/50 rounded-full blur-2xl"></div>
-    <div class="absolute bottom-10 -left-10 w-32 h-32 bg-mint/50 rounded-full blur-2xl"></div>
-
-    <div class="relative z-10">
-        <!-- Flash Message -->
-        @if (session('success'))
-            <div class="mb-6 bg-mint/50 border border-mint text-primary px-4 py-3 rounded-2xl flex items-center gap-3">
-                <span class="material-symbols-outlined text-green-600">check_circle</span>
-                <span class="font-bold">{{ session('success') }}</span>
-            </div>
-        @endif
-        @if (session('error'))
-            <div class="mb-6 bg-red-100 border border-red-200 text-red-700 px-4 py-3 rounded-2xl flex items-center gap-3">
-                <span class="material-symbols-outlined">error</span>
-                <span class="font-bold">{{ session('error') }}</span>
-            </div>
-        @endif
-
-        <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
-            <div>
-                <h2 class="text-3xl font-bold font-kids text-primary mb-2">Manajemen Anggota</h2>
-                <p class="text-gray-500 font-medium">Kelola data anggota, guru, dan admin perpustakaan.</p>
-            </div>
-            <!-- If there is a create user button in the future, it goes here -->
-        </div>
-
-        <form method="GET" action="{{ route('users.index') }}" class="flex flex-wrap gap-4 mb-8 bg-gray-50 p-4 rounded-2xl border border-gray-100">
-            <div class="flex-1 min-w-[200px]">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari username / jurusan..."
-                       class="w-full border-none rounded-full px-6 py-3 focus:ring-4 focus:ring-sky-blue bg-white shadow-sm outline-none">
-            </div>
-            <div class="w-full md:w-48">
-                <select name="role" class="w-full border-none rounded-full px-6 py-3 focus:ring-4 focus:ring-sky-blue bg-white shadow-sm outline-none cursor-pointer">
-                    <option value="">Semua Role</option>
-                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                    <option value="guru" {{ request('role') === 'guru' ? 'selected' : '' }}>Guru</option>
-                    <option value="siswa" {{ request('role') === 'siswa' ? 'selected' : '' }}>Siswa</option>
-                </select>
-            </div>
-            <button type="submit" class="bg-secondary text-white px-8 py-3 rounded-full font-bold hover:bg-secondary/90 transition-colors shadow-sm">
-                Cari
-            </button>
-            @if(request('search') || request('role'))
-                <a href="{{ route('users.index') }}" class="px-6 py-3 rounded-full font-bold text-gray-500 hover:bg-gray-200 transition-colors">
-                    Reset
-                </a>
-            @endif
-        </form>
-
-        <div class="bg-white rounded-2xl overflow-hidden border border-gray-100">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-gray-50 border-b border-gray-100 text-primary font-bold">
-                            <th class="p-4 whitespace-nowrap">No</th>
-                            <th class="p-4 whitespace-nowrap">Username</th>
-                            <th class="p-4 whitespace-nowrap">Role</th>
-                            <th class="p-4 whitespace-nowrap">Jurusan</th>
-                            <th class="p-4 whitespace-nowrap">Kelas</th>
-                            <th class="p-4 whitespace-nowrap text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-50">
-                        @forelse($users as $user)
-                            <tr class="hover:bg-gray-50/50 transition-colors group">
-                                <td class="p-4 text-gray-500">
-                                    {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
-                                </td>
-                                <td class="p-4 font-bold text-primary">
-                                    {{ $user->username }}
-                                </td>
-                                <td class="p-4">
-                                    @if($user->role === 'admin')
-                                        <span class="px-3 py-1 text-sm font-bold rounded-full bg-candy-pink text-primary">Admin</span>
-                                    @elseif($user->role === 'guru')
-                                        <span class="px-3 py-1 text-sm font-bold rounded-full bg-mint text-primary">Guru</span>
-                                    @else
-                                        <span class="px-3 py-1 text-sm font-bold rounded-full bg-sky-blue text-primary">Siswa</span>
-                                    @endif
-                                </td>
-                                <td class="p-4 text-gray-500">{{ $user->jurusan ?? '-' }}</td>
-                                <td class="p-4 text-gray-500">{{ $user->kelas ?? '-' }}</td>
-                                <td class="p-4 text-center">
-                                    <div class="flex items-center justify-center gap-2">
-                                        <a href="{{ route('users.edit', $user) }}" class="w-10 h-10 rounded-xl bg-soft-yellow text-secondary flex items-center justify-center hover:scale-110 transition-transform tooltip-trigger" title="Edit">
-                                            <span class="material-symbols-outlined text-sm">edit</span>
-                                        </a>
-                                        @if($user->id !== Auth::id())
-                                        <form action="{{ route('users.destroy', $user) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus user ini?');" class="inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="w-10 h-10 rounded-xl bg-candy-pink text-red-500 flex items-center justify-center hover:scale-110 transition-transform tooltip-trigger" title="Hapus">
-                                                <span class="material-symbols-outlined text-sm">delete</span>
-                                            </button>
-                                        </form>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="p-8 text-center text-gray-400 font-medium">
-                                    <div class="flex flex-col items-center justify-center gap-2">
-                                        <span class="material-symbols-outlined text-4xl mb-2">group_off</span>
-                                        Tidak ada data anggota yang ditemukan.
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-            @if($users->hasPages())
-                <div class="p-4 border-t border-gray-100">
-                    {{ $users->links() }}
-                </div>
-            @endif
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Manajemen Pengguna</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">Kelola data akun siswa, guru, dan administrator perpustakaan</p>
         </div>
     </div>
+
+    <!-- Search & Role Filter -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
+        <form method="GET" action="{{ route('users.index') }}" class="flex flex-col sm:flex-row gap-3">
+            <div class="flex-1 relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari username atau jurusan..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition">
+            </div>
+
+            <div class="sm:w-48 relative">
+                <select name="role" 
+                        class="w-full px-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200 text-sm text-slate-800 appearance-none focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition">
+                    <option value="">Semua Role</option>
+                    <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+                    <option value="guru" {{ request('role') === 'guru' ? 'selected' : '' }}>Guru / Staff</option>
+                    <option value="siswa" {{ request('role') === 'siswa' ? 'selected' : '' }}>Siswa</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="submit" 
+                        class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm transition duration-150 shadow-xs">
+                    Cari
+                </button>
+                @if(request('search') || request('role'))
+                <a href="{{ route('users.index') }}" 
+                   class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-sm transition duration-150">
+                    Reset
+                </a>
+                @endif
+            </div>
+        </form>
+    </div>
+
+    <!-- Mobile View: User Cards (< md) -->
+    <div class="grid grid-cols-1 gap-3 sm:hidden">
+        @forelse($users as $user)
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-sm">
+                            {{ strtoupper(substr($user->username, 0, 1)) }}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm">{{ $user->username }}</h4>
+                            <p class="text-xs text-slate-400">
+                                {{ $user->jurusan ?? 'Umum' }} {{ $user->kelas ? '• ' . $user->kelas : '' }}
+                            </p>
+                        </div>
+                    </div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                        {{ $user->role }}
+                    </span>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex justify-end gap-2">
+                    <a href="{{ route('users.edit', $user) }}" 
+                       class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                        Edit
+                    </a>
+                    @if($user->id !== Auth::id())
+                    <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline"
+                          onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" 
+                                class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition border border-rose-200/50">
+                            Hapus
+                        </button>
+                    </form>
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="bg-white rounded-3xl border border-slate-200/80 p-8 text-center text-slate-400">
+                Tidak ada data user.
+            </div>
+        @endforelse
+    </div>
+
+    <!-- Desktop View: Table (>= md) -->
+    <div class="hidden sm:block bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="text-xs font-semibold text-slate-400 uppercase bg-slate-50/70 border-b border-slate-100">
+                    <tr>
+                        <th class="px-6 py-4">No</th>
+                        <th class="px-6 py-4">Pengguna</th>
+                        <th class="px-6 py-4">Peran (Role)</th>
+                        <th class="px-6 py-4">Jurusan</th>
+                        <th class="px-6 py-4">Kelas</th>
+                        <th class="px-6 py-4 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @forelse($users as $user)
+                        <tr class="hover:bg-slate-50/70 transition">
+                            <td class="px-6 py-4 text-xs font-semibold text-slate-400">
+                                {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center text-xs">
+                                        {{ strtoupper(substr($user->username, 0, 1)) }}
+                                    </span>
+                                    <span class="font-bold text-slate-900">{{ $user->username }}</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                                    {{ $user->role }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-xs text-slate-600 font-medium">
+                                {{ $user->jurusan ?? '-' }}
+                            </td>
+                            <td class="px-6 py-4 text-xs text-slate-600 font-medium">
+                                {{ $user->kelas ?? '-' }}
+                            </td>
+                            <td class="px-6 py-4 text-right whitespace-nowrap space-x-2">
+                                <a href="{{ route('users.edit', $user) }}" 
+                                   class="inline-flex items-center px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">
+                                    Edit
+                                </a>
+                                @if($user->id !== Auth::id())
+                                <form action="{{ route('users.destroy', $user) }}" method="POST" class="inline"
+                                      onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" 
+                                            class="inline-flex items-center px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition border border-rose-200/50">
+                                        Hapus
+                                    </button>
+                                </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                                Tidak ada data user.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    @if($users->hasPages())
+    <div class="mt-4">
+        {{ $users->links() }}
+    </div>
+    @endif
 </div>
 @endsection

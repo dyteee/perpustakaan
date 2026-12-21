@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['guru', 'siswa'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -15,7 +15,7 @@ $user_id = intval($_SESSION['user_id']);
 
 if ($buku_id <= 0) {
     echo json_encode(["status" => "error", "message" => "ID tidak valid"]);
-    return;
+    exit;
 }
 
 mysqli_query($conn, "CREATE TABLE IF NOT EXISTS favorit (

@@ -7,7 +7,7 @@ session_start();
 if (!isset($_SESSION['role'])) {
     header('Content-Type: application/json');
     echo json_encode(["status" => "error", "message" => "Unauthorized. Silakan login terlebih dahulu."]);
-    return;
+    exit;
 }
 
 // Helper: cek apakah role yang login adalah salah satu dari $roles yang diizinkan
@@ -16,7 +16,7 @@ function requireRole(...$roles) {
     if (!in_array($_SESSION['role'], $roles)) {
         header('Content-Type: application/json');
         echo json_encode(["status" => "error", "message" => "Akses ditolak. Hanya untuk: " . implode(', ', $roles)]);
-        return;
+        exit;
     }
 }
 ?>

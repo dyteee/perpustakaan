@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Bulanan — Perpustakaan Digital</title>
+<script>
+  // Mengalihkan ke dalam sub-page aplikasi utama (tidak membuka halaman terpisah)
+  var targetUrl = (window.location.pathname.indexOf('/perpustakaan') !== -1)
+    ? '/perpustakaan/#laporan-bulanan'
+    : '/#laporan-bulanan';
+  window.location.replace(targetUrl);
+</script>
+<meta http-equiv="refresh" content="0; url=/#laporan-bulanan">
+</head>
+<body style="font-family:'DM Sans', sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#f8fafc; color:#0284c7">
+  <div style="text-align:center; padding:30px; background:#fff; border-radius:14px; border:1.5px solid #e0f2fe; box-shadow:0 4px 20px rgba(2,132,199,0.08)">
+    <div style="font-size:24px; margin-bottom:10px">📊</div>
+    <div style="font-size:16px; font-weight:700; color:#0f172a">Membuka Laporan Bulanan...</div>
+    <div style="font-size:12px; color:#64748b; margin-top:4px">Mengintegrasikan tampilan ke dalam Dashboard Perpustakaan</div>
+  </div>
+</body>
+</html>

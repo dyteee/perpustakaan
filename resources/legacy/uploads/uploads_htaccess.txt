@@ -1,0 +1,30 @@
+# ============================================================
+# uploads/.htaccess — Blokir akses langsung ke file PDF
+# Taruh file ini di dalam folder: uploads/.htaccess
+# ============================================================
+
+# Matikan eksekusi PHP di folder ini (keamanan)
+php_flag engine off
+
+# Matikan directory listing
+Options -Indexes
+
+# ── Blokir akses langsung ke PDF ──────────────────────────
+# Semua request ke .pdf HARUS melalui serve_pdf.php
+<FilesMatch "\.pdf$">
+    # Tolak semua request langsung
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ── Izinkan gambar cover diakses (jpg, png, webp, gif) ────
+<FilesMatch "\.(jpg|jpeg|png|webp|gif)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# ── Blokir semua tipe file berbahaya ──────────────────────
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|sh|cgi|exe|js|html|htm)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

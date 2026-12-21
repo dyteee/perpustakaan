@@ -1,57 +1,60 @@
-@extends('layouts.admin')
+@extends('layouts.app')
 
 @section('title', 'Tambah Kategori Baru')
 
 @section('content')
-<div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-[32px] p-8 soft-shadow relative overflow-hidden">
-        <!-- Decor -->
-        <div class="absolute -top-10 -right-10 w-40 h-40 bg-sky-blue/50 rounded-full blur-2xl"></div>
+<div class="max-w-xl mx-auto space-y-5">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Tambah Kategori</h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Buat kategori baru untuk mengelompokkan koleksi buku</p>
+        </div>
+        <a href="{{ route('categories.index') }}" 
+           class="text-xs font-semibold text-slate-500 hover:text-slate-900 transition">
+            ← Kembali
+        </a>
+    </div>
 
-        <div class="relative z-10">
-            <div class="mb-8">
-                <h2 class="text-3xl font-bold font-kids text-primary mb-2">Tambah Kategori Baru</h2>
-                <p class="text-gray-500 font-medium">Buat kategori baru untuk mengelompokkan koleksi buku.</p>
+    <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-xs">
+        <form action="{{ route('categories.store') }}" method="POST" class="space-y-5">
+            @csrf
+            
+            <div>
+                <label for="name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Nama Kategori <span class="text-rose-500">*</span>
+                </label>
+                <input type="text" name="name" id="name" value="{{ old('name') }}" 
+                       placeholder="Contoh: Pemrograman Web, Sastra, Sains"
+                       class="w-full px-4 py-2.5 rounded-2xl bg-slate-50/70 border text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-600 transition @error('name') border-rose-400 bg-rose-50/30 @else border-slate-200 @enderror" 
+                       required autofocus>
+                @error('name')
+                    <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
+                @enderror
             </div>
 
-            <form action="{{ route('categories.store') }}" method="POST" class="space-y-6">
-                @csrf
-                
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label for="name" class="block text-primary font-bold mb-2">Nama Kategori</label>
-                    <input type="text" name="name" id="name" value="{{ old('name') }}" 
-                           class="w-full border-none rounded-xl px-4 py-3 focus:ring-4 focus:ring-sky-blue bg-white shadow-sm outline-none" required>
-                    @error('name')
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">error</span>
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
+            <div>
+                <label for="description" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Deskripsi <span class="text-slate-400 font-normal">(Opsional)</span>
+                </label>
+                <textarea name="description" id="description" rows="3" 
+                          placeholder="Penjelasan singkat mengenai kategori ini..."
+                          class="w-full px-4 py-2.5 rounded-2xl bg-slate-50/70 border text-slate-800 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-400/30 focus:border-slate-600 transition @error('description') border-rose-400 @else border-slate-200 @enderror">{{ old('description') }}</textarea>
+                @error('description')
+                    <p class="text-rose-600 text-xs font-medium mt-1.5">{{ $message }}</p>
+                @enderror
+            </div>
 
-                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100">
-                    <label for="description" class="block text-primary font-bold mb-2">Deskripsi (Opsional)</label>
-                    <textarea name="description" id="description" rows="3" 
-                              class="w-full border-none rounded-xl px-4 py-3 focus:ring-4 focus:ring-sky-blue bg-white shadow-sm outline-none">{{ old('description') }}</textarea>
-                    @error('description')
-                        <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                            <span class="material-symbols-outlined text-sm">error</span>
-                            {{ $message }}
-                        </p>
-                    @enderror
-                </div>
-
-                <div class="flex items-center justify-end gap-4 mt-8 pt-6 border-t border-gray-100">
-                    <a href="{{ route('categories.index') }}" class="px-6 py-3 rounded-full font-bold text-gray-500 hover:bg-gray-100 transition-colors">
-                        Batal
-                    </a>
-                    <button type="submit" class="bg-primary text-white px-8 py-3 rounded-full font-bold shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all flex items-center gap-2">
-                        <span class="material-symbols-outlined">save</span>
-                        Simpan
-                    </button>
-                </div>
-            </form>
-        </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <a href="{{ route('categories.index') }}" 
+                   class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                    Batal
+                </a>
+                <button type="submit" 
+                        class="px-6 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-sky-600/20 transition">
+                    Simpan Kategori
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection

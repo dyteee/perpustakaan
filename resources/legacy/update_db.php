@@ -2,18 +2,18 @@
 // update_db.php — Jalankan sekali untuk update struktur DB
 // Panggil dari browser: http://localhost/perpustakaan/update_db.php
 session_start();
-if (php_sapi_name() !== 'cli' && (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin')) {
-    echo json_encode(["status"=>"error","message"=>"Hanya admin"]); return;
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+    die(json_encode(["status"=>"error","message"=>"Hanya admin"]));
 }
 header('Content-Type: application/json');
 include 'koneksi.php';
 
 $results = [];
 
-// 1. Tambah kolom isbn, call_number, penerbit ke tabel buku
+// 1. Tambah kolom isbn, tahun_terbit, penerbit ke tabel buku
 $cols_buku = [
     "ALTER TABLE buku ADD COLUMN IF NOT EXISTS isbn VARCHAR(20) DEFAULT ''",
-    "ALTER TABLE buku ADD COLUMN IF NOT EXISTS call_number VARCHAR(100) DEFAULT '' AFTER id",
+    "ALTER TABLE buku ADD COLUMN IF NOT EXISTS tahun_terbit YEAR DEFAULT NULL",
     "ALTER TABLE buku ADD COLUMN IF NOT EXISTS penerbit VARCHAR(200) DEFAULT ''"
 ];
 foreach ($cols_buku as $sql) {

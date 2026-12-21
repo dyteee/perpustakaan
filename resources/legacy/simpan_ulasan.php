@@ -5,14 +5,14 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['guru', 'siswa'])) {
     echo json_encode(["status" => "error", "message" => "Hanya guru dan siswa yang bisa memberi ulasan"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(["status" => "error", "message" => "Metode tidak valid"]);
-    return;
+    exit;
 }
 
 $buku_id  = intval($_POST['buku_id'] ?? 0);
@@ -24,7 +24,7 @@ $role     = $_SESSION['role'];
 
 if ($buku_id <= 0 || $rating < 1 || $rating > 5) {
     echo json_encode(["status" => "error", "message" => "Data tidak valid. Rating harus 1–5."]);
-    return;
+    exit;
 }
 
 // Pastikan tabel ada

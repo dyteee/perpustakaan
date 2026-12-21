@@ -1,69 +1,47 @@
 <?php
-// koneksi.php — hanya koneksi database, TANPA cek session
-// Cek session dilakukan di masing-masing file yang membutuhkan
+// koneksi.php — koneksi database otomatis tersinkron dengan .env Laravel
 
-// Baca config dari .env Laravel jika env() tidak tersedia (legacy PHP context)
-if (!function_exists('env')) {
-    function env($key, $default = null) {
-        // Coba baca dari $_ENV / getenv dulu
-        $val = getenv($key);
-        if ($val !== false) return $val;
-        if (isset($_ENV[$key])) return $_ENV[$key];
+$host = "127.0.0.1";
+$user = "root";
+$pass = "";
+$db   = "perpustakaan";
+$port = 3306;
 
-        // Fallback: parse file .env manual
-        static $envParsed = false;
-        static $envVars   = [];
-        if (!$envParsed) {
-            $envParsed = true;
-            // Cari .env dari posisi file ini naik ke root project
-            $dir = __DIR__;
-            for ($i = 0; $i < 6; $i++) {
-                $envFile = $dir . DIRECTORY_SEPARATOR . '.env';
-                if (file_exists($envFile)) {
-                    $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-                    foreach ($lines as $line) {
-                        $line = trim($line);
-                        if ($line === '' || $line[0] === '#') continue;
-                        if (strpos($line, '=') === false) continue;
-                        [$k, $v] = explode('=', $line, 2);
-                        $k = trim($k);
-                        $v = trim($v, " \t\"'");
-                        $envVars[$k] = $v;
-                    }
-                    break;
-                }
-                $parent = dirname($dir);
-                if ($parent === $dir) break;
-                $dir = $parent;
-            }
-        }
-        return $envVars[$key] ?? $default;
+// Auto-detect konfigurasi dari .env jika tersedia
+$envFile = __DIR__ . '/.env';
+if (!file_exists($envFile) && file_exists(dirname(__DIR__, 2) . '/.env')) {
+    $envFile = dirname(__DIR__, 2) . '/.env';
+} elseif (!file_exists($envFile) && file_exists(dirname(__DIR__) . '/.env')) {
+    $envFile = dirname(__DIR__) . '/.env';
+}
+
+if (file_exists($envFile)) {
+    $envContent = @file_get_contents($envFile);
+    if ($envContent) {
+        if (preg_match('/^\s*DB_HOST=(.*)$/m', $envContent, $m)) $host = trim(trim($m[1]), '"\'');
+        if (preg_match('/^\s*DB_PORT=(.*)$/m', $envContent, $m)) $port = intval(trim(trim($m[1]), '"\''));
+        if (preg_match('/^\s*DB_DATABASE=(.*)$/m', $envContent, $m)) $db = trim(trim($m[1]), '"\'');
+        if (preg_match('/^\s*DB_USERNAME=(.*)$/m', $envContent, $m)) $user = trim(trim($m[1]), '"\'');
+        if (preg_match('/^\s*DB_PASSWORD=(.*)$/m', $envContent, $m)) $pass = trim(trim($m[1]), '"\'');
     }
 }
 
-$host = env('DB_HOST',     '127.0.0.1');
-$user = env('DB_USERNAME', 'root');
-$pass = env('DB_PASSWORD', '');
-$db   = env('DB_DATABASE', 'perpustakaan');
+// Coba koneksi menggunakan parameter terdeteksi
+$conn = @mysqli_connect($host, $user, $pass, $db, $port ?: 3306);
 
-$conn = false;
-try {
-    $conn = @mysqli_connect($host, $user, $pass, $db);
-} catch (Exception $e) {
-    $conn = false;
-}
-if (!$conn && ($host === 'localhost' || $host === '127.0.0.1')) {
-    try {
-        $conn = @mysqli_connect('127.0.0.1', 'root', '', 'perpustakaan');
-    } catch (Exception $e) {
-        $conn = false;
-    }
+// Fallback jika 127.0.0.1 gagal coba localhost atau sebaliknya
+if (!$conn) {
+    $altHost = ($host === '127.0.0.1') ? 'localhost' : '127.0.0.1';
+    $conn = @mysqli_connect($altHost, $user, $pass, $db);
 }
 
 if (!$conn) {
-    header('Content-Type: application/json');
-    echo json_encode(["status" => "error", "message" => "Koneksi gagal: " . mysqli_connect_error()]);
-    exit;
+    error_log("Koneksi database gagal: " . mysqli_connect_error());
+    if (php_sapi_name() !== 'cli') {
+        header('Content-Type: application/json');
+        http_response_code(500);
+    }
+    die(json_encode(["status" => "error", "message" => "Koneksi database gagal. Silakan periksa konfigurasi server."]));
 }
 
-mysqli_set_charset($conn, "utf8");
+mysqli_set_charset($conn, "utf8mb4");

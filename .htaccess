@@ -1,4 +1,37 @@
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule ^(.*)$ public/$1 [L]
+# ==============================================================================
+# ROOT SECURITY HARDENING (.htaccess)
+# ==============================================================================
+
+# 1. Matikan Directory Browsing
+Options -Indexes
+
+# 2. Blokir Akses ke File Sensitif (.env, .git, database .sql, config, json, dll)
+<FilesMatch "^\.|\.(env|sql|log|git|json|lock|xml|md|yml|yaml|ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 3. Blokir Skrip Pemeliharaan & Migrasi Internal dari Akses Publik
+<FilesMatch "^(fix_table|update_db|debug_riwayat|convert|buat_folder_uploads)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order Allow,Deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 4. Security Headers Global
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
 </IfModule>

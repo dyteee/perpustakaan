@@ -55,11 +55,6 @@ class BookController extends Controller
                 ->store('books/covers', 'public');
         }
 
-        if ($request->hasFile('pdf_file')) {
-            $validated['pdf_file'] = $request->file('pdf_file')
-                ->store('books/pdfs', 'public');
-        }
-
         Book::create($validated);
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil ditambahkan.');
@@ -102,15 +97,6 @@ class BookController extends Controller
                 ->store('books/covers', 'public');
         }
 
-        if ($request->hasFile('pdf_file')) {
-            if ($book->pdf_file) {
-                Storage::disk('public')->delete($book->pdf_file);
-            }
-
-            $validated['pdf_file'] = $request->file('pdf_file')
-                ->store('books/pdfs', 'public');
-        }
-
         $book->update($validated);
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil diperbarui.');
@@ -125,27 +111,9 @@ class BookController extends Controller
             Storage::disk('public')->delete($book->cover_image);
         }
 
-        if ($book->pdf_file) {
-            Storage::disk('public')->delete($book->pdf_file);
-        }
-
         $book->delete();
 
         return redirect()->route('books.index')->with('success', 'Buku berhasil dihapus.');
-    }
-
-    /**
-     * Memperbarui stok buku.
-     */
-    public function updateStock(Request $request, Book $book): RedirectResponse
-    {
-        $validated = $request->validate([
-            'stock' => ['required', 'integer', 'min:0'],
-        ]);
-
-        $book->update(['stock' => $validated['stock']]);
-
-        return redirect()->route('books.index')->with('success', 'Stok buku berhasil diperbarui.');
     }
 
     /**
@@ -174,18 +142,11 @@ class BookController extends Controller
             ],
             'call_number' => ['nullable', 'string', 'max:50'],
             'category_id' => ['required', 'exists:categories,id'],
-            'stock' => ['required', 'integer', 'min:0'],
             'cover_image' => [
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:2048', // dalam kilobyte (maks. 2MB)
-            ],
-            'pdf_file' => [
-                'nullable',
-                'file',
-                'mimes:pdf',
-                'max:10240', // maksimal 10MB
             ],
         ], [
             'title.required' => 'Judul buku wajib diisi.',
@@ -211,28 +172,9 @@ class BookController extends Controller
             'category_id.required' => 'Kategori wajib dipilih.',
             'category_id.exists' => 'Kategori yang dipilih tidak valid.',
 
-            'stock.required' => 'Stok buku wajib diisi.',
-            'stock.integer' => 'Stok buku harus berupa angka.',
-            'stock.min' => 'Stok buku tidak boleh kurang dari 0.',
-
             'cover_image.image' => 'File yang diunggah harus berupa gambar.',
             'cover_image.mimes' => 'Format gambar harus salah satu dari: JPG, JPEG, PNG, atau WEBP.',
             'cover_image.max' => 'Ukuran gambar maksimal 2MB.',
-
-            'pdf_file.file' => 'File yang diunggah harus berupa file.',
-            'pdf_file.mimes' => 'Format file harus PDF.',
-            'pdf_file.max' => 'Ukuran file PDF maksimal 10MB.',
         ]);
-    }
-    /**
-     * Membaca buku (PDF Reader).
-     */
-    public function read(Book $book): View|RedirectResponse
-    {
-        if (!$book->pdf_file) {
-            return redirect()->back()->with('error', 'Buku ini tidak memiliki file PDF untuk dibaca.');
-        }
-
-        return view('books.read', compact('book'));
     }
 }

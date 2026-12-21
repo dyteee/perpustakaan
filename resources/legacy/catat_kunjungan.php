@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "skip", "reason" => "not logged in"]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -37,7 +37,7 @@ mysqli_stmt_store_result($cek);
 
 if (mysqli_stmt_num_rows($cek) > 0) {
     echo json_encode(["status" => "skip", "reason" => "already recorded today"]);
-    return;
+    exit;
 }
 mysqli_stmt_close($cek);
 

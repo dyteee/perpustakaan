@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
     echo json_encode(["status" => "error", "message" => "Akses ditolak. Hanya administrator yang dapat mereset password."]);
-    return;
+    exit;
 }
 
 include 'koneksi.php';
@@ -15,12 +15,12 @@ $new_password = trim($_POST['new_password'] ?? '');
 
 if (!$email || !$new_password) {
     echo json_encode(["status" => "error", "message" => "Email dan password baru wajib diisi!"]);
-    return;
+    exit;
 }
 
 if (strlen($new_password) < 4) {
     echo json_encode(["status" => "error", "message" => "Password baru minimal 4 karakter!"]);
-    return;
+    exit;
 }
 
 // Cek apakah user tersebut ada dan bukan admin
@@ -33,12 +33,12 @@ mysqli_stmt_close($cek);
 
 if (!$user) {
     echo json_encode(["status" => "error", "message" => "Pengguna dengan email \"$email\" tidak ditemukan!"]);
-    return;
+    exit;
 }
 
 if ($user['role'] === 'admin') {
     echo json_encode(["status" => "error", "message" => "Password akun admin tidak dapat direset melalui fitur ini."]);
-    return;
+    exit;
 }
 
 // Hash password baru

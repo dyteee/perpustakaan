@@ -1,19 +1,24 @@
 <?php
 session_start();
-if (!isset($_SESSION['role'])) { header("Location: index.html"); return; }
+if (!isset($_SESSION['role'])) { header("Location: index.html"); exit; }
 include 'koneksi.php';
 $id = intval($_GET['id'] ?? 0);
-if (!$id) { echo "ID tidak ditemukan!"; return; }
+if (!$id) { echo "ID tidak ditemukan!"; exit; }
 $sql  = "SELECT *, COALESCE(stok,0) AS stok FROM buku WHERE id = ?";
 $stmt = mysqli_prepare($conn, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id);
 mysqli_stmt_execute($stmt);
 $result = mysqli_stmt_get_result($stmt);
 $buku   = mysqli_fetch_assoc($result);
-if (!$buku) { echo "Buku tidak ditemukan!"; return; }
+if (!$buku) { echo "Buku tidak ditemukan!"; exit; }
 $sessionKey = 'baca_' . $id;
 if (!isset($_SESSION[$sessionKey])) {
     $_SESSION[$sessionKey] = true;
+    $u = mysqli_prepare($conn, "UPDATE buku SET jumlah_baca = jumlah_baca + 1 WHERE id = ?");
+    mysqli_stmt_bind_param($u, "i", $id);
+    mysqli_stmt_execute($u);
+    mysqli_stmt_close($u);
+    $buku['jumlah_baca'] = intval($buku['jumlah_baca']) + 1;
 }
 $bukuId = intval($buku['id']);
 $judul  = htmlspecialchars($buku['judul']);
@@ -70,8 +75,6 @@ html,body{font-family:'DM Sans',sans-serif;background:var(--cream);color:#1a1a2e
 /* Canvas wrapper — shield mencegah klik kanan & drag */
 .pdf-outer{position:relative;border-radius:10px;overflow:hidden;background:#525659;min-height:400px;display:flex;align-items:center;justify-content:center}
 .pdf-shield{position:absolute;inset:0;z-index:10;cursor:default}
-.pdf-watermark{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;overflow:hidden}
-.pdf-watermark-text{font-size:32px;font-weight:700;color:rgba(0,0,0,0.08);transform:rotate(-35deg);white-space:nowrap;user-select:none;font-family:'DM Sans',sans-serif;letter-spacing:2px;text-align:center;line-height:1.4}
 .pdf-canvas{display:block;max-width:100%;margin:0 auto;border-radius:4px}
 .pdf-loading{color:rgba(255,255,255,.7);font-size:14px;padding:40px}
 
@@ -149,18 +152,8 @@ html,body{font-family:'DM Sans',sans-serif;background:var(--cream);color:#1a1a2e
            oncontextmenu="return false"
            ondragstart="return false"
            onselectstart="return false"></div>
-      <div class="pdf-watermark">
-        <div class="pdf-watermark-text">
-          Dibaca oleh<br><?php echo htmlspecialchars($_SESSION['username'] ?? 'Siswa'); ?>
-        </div>
-      </div>
       <div class="pdf-loading" id="pdfLoading">⏳ Memuat buku...</div>
       <canvas class="pdf-canvas" id="pdfCanvas" style="display:none"></canvas>
-    </div>
-
-    <!-- Tombol Pinjam -->
-    <div style="text-align:center; margin-top:24px;">
-      <button id="btnPinjam" style="background:var(--gold); color:var(--navy); border:none; padding:12px 24px; font-weight:700; border-radius:8px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:14px; box-shadow:0 4px 12px rgba(201,168,76,.3);" onclick="ajukanPinjam()">Pinjam Buku Ini</button>
     </div>
   </div>
 </div>
@@ -171,35 +164,6 @@ html,body{font-family:'DM Sans',sans-serif;background:var(--cream);color:#1a1a2e
 // Konfigurasi PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc =
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-function ajukanPinjam() {
-  if (!confirm('Anda yakin ingin meminjam buku ini?')) return;
-  
-  var btn = document.getElementById('btnPinjam');
-  var oriText = btn.textContent;
-  btn.textContent = 'Memproses...';
-  btn.disabled = true;
-
-  var fd = new FormData();
-  fd.append('buku_id', <?php echo $bukuId; ?>);
-  
-  fetch('pinjam_buku.php', { method: 'POST', body: fd })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-        alert(data.message);
-        if (data.status === 'success') {
-           btn.textContent = 'Menunggu Persetujuan';
-        } else {
-           btn.textContent = oriText;
-           btn.disabled = false;
-        }
-    })
-    .catch(function() {
-        alert('Gagal terhubung ke server');
-        btn.textContent = oriText;
-        btn.disabled = false;
-    });
-}
 
 var pdfDoc     = null;
 var halamanKini = 1;

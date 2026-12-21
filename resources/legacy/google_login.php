@@ -1,6 +1,8 @@
 <?php
 session_start();
 include 'koneksi.php';
+require_once __DIR__ . '/member_code_helper.php';
+ensureKodeAnggotaColumn($conn);
 
 header('Content-Type: application/json');
 
@@ -9,7 +11,7 @@ $mockup_email = $_POST['mockup_email'] ?? '';
 
 if (empty($credential)) {
     echo json_encode(["status" => "error", "message" => "Token Google tidak ditemukan."]);
-    return;
+    exit;
 }
 
 $email = "";
@@ -36,11 +38,11 @@ if (!empty($mockup_email)) {
 
 if (empty($email)) {
     echo json_encode(["status" => "error", "message" => "Gagal mendapatkan email dari Google."]);
-    return;
+    exit;
 }
 
 // Cek apakah email terdaftar di database
-$stmt = $conn->prepare("SELECT id, username, role, jurusan, kelas, foto_profil FROM users WHERE email = ?");
+$stmt = $conn->prepare("SELECT id, kode_anggota, username, role, nisn, jurusan, kelas, foto_profil FROM users WHERE email = ?");
 $stmt->bind_param("s", $email);
 $stmt->execute();
 $result = $stmt->get_result();
@@ -48,9 +50,6 @@ $result = $stmt->get_result();
 if ($result->num_rows > 0) {
     // Login berhasil
     $user = $result->fetch_assoc();
-    if ($user['role'] !== 'admin') {
-        $user['role'] = 'pembaca';
-    }
     
     $_SESSION['role'] = $user['role'];
     $_SESSION['username'] = $user['username'];
@@ -59,9 +58,13 @@ if ($result->num_rows > 0) {
     $_SESSION['kelas'] = $user['kelas'] ?? '';
     $_SESSION['foto_profil'] = $user['foto_profil'] ?? '';
     
+    $memberCode = formatMemberCodeFromRow($user);
     echo json_encode([
         "status" => "success",
         "message" => "Login berhasil.",
+        "user_id" => intval($user['id']),
+        "nisn" => $user['nisn'] ?? '',
+        "member_code" => $memberCode,
         "role" => $user['role'],
         "username" => $user['username'],
         "jurusan" => $user['jurusan'],

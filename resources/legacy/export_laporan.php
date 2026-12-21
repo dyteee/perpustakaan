@@ -3,7 +3,7 @@
 session_start();
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    echo "Akses ditolak"; return;
+    die("Akses ditolak");
 }
 
 include 'koneksi.php';

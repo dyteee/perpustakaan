@@ -5,7 +5,7 @@ include 'koneksi.php';
 
 if (!isset($_SESSION['role'])) {
     echo json_encode(["status" => "error", "message" => "Unauthorized"]);
-    return;
+    exit;
 }
 
 $role = $_SESSION['role'];
